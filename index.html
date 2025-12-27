@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Key Có Thời Hạn</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .box {
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 10px;
+      width: 360px;
+      text-align: center;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border-radius: 6px;
+      border: none;
+      font-size: 15px;
+      text-align: center;
+    }
+    button {
+      background: #22c55e;
+      cursor: pointer;
+    }
+    .check {
+      background: #38bdf8;
+    }
+    .result {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>🔑 Key Có Thời Hạn</h2>
+
+  <select id="timeValue">
+    <option value="5">5 phút</option>
+    <option value="30">30 phút</option>
+    <option value="60">1 giờ</option>
+    <option value="1440">1 ngày</option>
+    <option value="43200">30 ngày</option>
+  </select>
+
+  <input type="text" id="keyOutput" placeholder="Key sẽ hiện ở đây" readonly>
+
+  <button onclick="generateKey()">Tạo Key</button>
+  <button class="check" onclick="checkKey()">Check Key</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+  function randomKey(length = 16) {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    let key = ""
+    for (let i = 0; i < length; i++) {
+      key += chars[Math.floor(Math.random() * chars.length)]
+    }
+    return key
+  }
+
+  function generateKey() {
+    const minutes = parseInt(document.getElementById("timeValue").value)
+    const key = randomKey()
+    const expireTime = Date.now() + minutes * 60 * 1000
+
+    localStorage.setItem("active_key", key)
+    localStorage.setItem("expire_time", expireTime)
+
+    document.getElementById("keyOutput").value = key
+    document.getElementById("result").innerHTML =
+      "✅ Key tạo xong – hết hạn lúc: <br>" + new Date(expireTime).toLocaleString()
+  }
+
+  function checkKey() {
+    const savedKey = localStorage.getItem("active_key")
+    const expireTime = localStorage.getItem("expire_time")
+    const inputKey = document.getElementById("keyOutput").value
+
+    if (!savedKey || !expireTime) {
+      document.getElementById("result").innerHTML = "❌ Chưa có key"
+      return
+    }
+
+    if (inputKey !== savedKey) {
+      document.getElementById("result").innerHTML = "❌ Key sai"
+      return
+    }
+
+    if (Date.now() > expireTime) {
+      document.getElementById("result").innerHTML = "⛔ Key đã HẾT HẠN"
+    } else {
+      document.getElementById("result").innerHTML = "✅ Key HỢP LỆ"
+    }
+  }
+</script>
+
+</body>
+</html>
